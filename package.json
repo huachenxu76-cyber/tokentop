@@ -1,0 +1,60 @@
+{
+  "name": "tokentop",
+  "version": "1.0.0",
+  "description": "htop for AI coding agents — 100% local, zero-cloud real-time token burn, prompt cache efficiency, and context-rot saturation monitor for Claude Code, Codex, Gemini CLI, and Cursor.",
+  "type": "module",
+  "bin": {
+    "tokentop": "./dist/src/cli.js"
+  },
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist/src",
+    "SKILL.md",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "demo": "node dist/src/cli.js --demo"
+  },
+  "keywords": [
+    "tokentop",
+    "htop",
+    "btop",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "cursor",
+    "token-tracker",
+    "context-window",
+    "prompt-caching",
+    "tui"
+  ],
+  "author": "huachenxu76-cyber",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huachenxu76-cyber/tokentop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/huachenxu76-cyber/tokentop/issues"
+  },
+  "homepage": "https://github.com/huachenxu76-cyber/tokentop#readme",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
