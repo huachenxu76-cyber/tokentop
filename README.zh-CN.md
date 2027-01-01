@@ -28,17 +28,14 @@
 ## ⚡ 3 秒体验
 
 ```bash
-git clone https://github.com/huachenxu76-cyber/tokentop.git
-cd tokentop && npm install && npm run build
-
-# 1. 一键预览多 Agent（Claude / Codex / Gemini / Cursor / Ollama）实时终端看板
-npm run demo
+# 1. 无需克隆，一键预览多 Agent（Claude / Codex / Gemini / Cursor / Ollama）实时终端看板
+npx --allow-git=all --yes github:huachenxu76-cyber/tokentop --demo
 
 # 2. 扫描本机真实的 ~/.claude、~/.codex、~/.gemini 日志
-node dist/src/cli.js
+npx --allow-git=all --yes github:huachenxu76-cyber/tokentop
 
 # 3. 导出零依赖单文件暗黑风交互式 Web 网页报表
-node dist/src/cli.js --demo --html tokentop.report.html
+npx --allow-git=all --yes github:huachenxu76-cyber/tokentop --demo --html tokentop.report.html
 ```
 
 ---

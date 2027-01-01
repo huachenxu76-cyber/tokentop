@@ -30,17 +30,14 @@ Developers routinely run **Claude Code, OpenAI Codex CLI, Gemini CLI, Cursor, an
 ## ⚡ Quick Start (3 Seconds)
 
 ```bash
-git clone https://github.com/huachenxu76-cyber/tokentop.git
-cd tokentop && npm install && npm run build
-
-# 1. Instant live demo across Claude Code, Codex, Gemini CLI, Cursor & Ollama
-npm run demo
+# 1. Instant zero-clone multi-agent HUD showcase
+npx --allow-git=all --yes github:huachenxu76-cyber/tokentop --demo
 
 # 2. Scan your real local ~/.claude, ~/.codex, and ~/.gemini session logs
-node dist/src/cli.js
+npx --allow-git=all --yes github:huachenxu76-cyber/tokentop
 
 # 3. Export a standalone interactive Dark-Mode Web HUD
-node dist/src/cli.js --demo --html tokentop.report.html
+npx --allow-git=all --yes github:huachenxu76-cyber/tokentop --demo --html tokentop.report.html
 ```
 
 ### Terminal HUD Preview
