@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { StringDecoder } from 'node:string_decoder';
 function inferAgentFromPath(filePath) {
     const norm = filePath.toLowerCase();
     if (norm.includes('.claude'))
@@ -53,6 +54,57 @@ export function parseJsonlLine(line, fallbackSession, fallbackProject, fallbackA
         cacheWriteTokens,
     };
 }
+// Read bounded chunks synchronously to preserve the existing API and event order.
+// StringDecoder retains UTF-8 sequences spanning chunk boundaries.
+function readJsonlLines(filePath, buffer, onLine) {
+    let fd;
+    try {
+        fd = fs.openSync(filePath, 'r');
+    }
+    catch {
+        return false;
+    }
+    const decoder = new StringDecoder('utf8');
+    let pending = '';
+    let complete = false;
+    function consume(chunk) {
+        let start = 0;
+        for (let end = chunk.indexOf('\n'); end !== -1; end = chunk.indexOf('\n', start)) {
+            const line = pending + chunk.slice(start, end);
+            pending = '';
+            onLine(line.endsWith('\r') ? line.slice(0, -1) : line);
+            start = end + 1;
+        }
+        pending += chunk.slice(start);
+    }
+    try {
+        while (true) {
+            let length;
+            try {
+                length = fs.readSync(fd, buffer, 0, buffer.length, null);
+            }
+            catch {
+                return false;
+            }
+            if (length === 0)
+                break;
+            consume(decoder.write(buffer.subarray(0, length)));
+        }
+        consume(decoder.end());
+        if (pending)
+            onLine(pending);
+        complete = true;
+    }
+    finally {
+        try {
+            fs.closeSync(fd);
+        }
+        catch {
+            complete = false;
+        }
+    }
+    return complete;
+}
 export function discoverAndParseLogs(customDirs) {
     const home = os.homedir();
     const roots = customDirs && customDirs.length > 0
@@ -63,6 +115,7 @@ export function discoverAndParseLogs(customDirs) {
             path.join(home, '.gemini'),
         ];
     const events = [];
+    const buffer = Buffer.allocUnsafe(64 * 1024);
     function walk(dir, depth) {
         if (depth > 5 || !fs.existsSync(dir))
             return;
@@ -81,23 +134,20 @@ export function discoverAndParseLogs(customDirs) {
                 walk(fullPath, depth + 1);
             }
             else if (entry.isFile() && entry.name.endsWith('.jsonl')) {
-                let content;
-                try {
-                    content = fs.readFileSync(fullPath, 'utf8');
-                }
-                catch {
-                    continue;
-                }
                 const agent = inferAgentFromPath(fullPath);
                 const sessionFallback = path.basename(entry.name, '.jsonl').slice(0, 12);
                 const projectFallback = path.basename(path.dirname(fullPath));
-                for (const line of content.split(/\r?\n/)) {
+                const previousLength = events.length;
+                const complete = readJsonlLines(fullPath, buffer, (line) => {
                     if (!line.trim())
-                        continue;
+                        return;
                     const parsed = parseJsonlLine(line, sessionFallback, projectFallback, agent);
                     if (parsed)
                         events.push(parsed);
-                }
+                });
+                // A read failure discarded the whole file before; do not return partial events.
+                if (!complete)
+                    events.length = previousLength;
             }
         }
     }
